@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://World/world_item.gd" id="1_item"]
+[ext_resource type="Script" path="res://Components/interactable.gd" id="2_inter"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_item"]
+size = Vector3(0.6, 0.6, 0.6)
+
+[node name="WorldItem" type="Area3D"]
+collision_layer = 128
+collision_mask = 0
+script = ExtResource("1_item")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("BoxShape3D_item")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+
+[node name="Interactable" type="Node" parent="."]
+script = ExtResource("2_inter")

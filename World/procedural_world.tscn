@@ -1,0 +1,84 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://World/procedural_world.gd" id="1_world"]
+[ext_resource type="Resource" path="res://World/world_settings.tres" id="2_settings"]
+[ext_resource type="Script" path="res://World/chunk_manager.gd" id="3_chunks"]
+[ext_resource type="Shader" path="res://Shaders/sky.gdshader" id="4_sky"]
+[ext_resource type="PackedScene" path="res://HUD/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://Components/kill_plane.gd" id="6_void"]
+[ext_resource type="Script" path="res://World/inventory_panel.gd" id="7_panel"]
+[ext_resource type="Script" path="res://World/world_debug.gd" id="8_debug"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("4_sky")
+shader_parameter/top_color = Color(0.11, 0.32, 0.68, 1)
+shader_parameter/horizon_color = Color(0.63, 0.77, 0.89, 1)
+shader_parameter/ground_color = Color(0.2, 0.22, 0.24, 1)
+shader_parameter/cloud_color = Color(1, 1, 1, 1)
+shader_parameter/cloud_shadow = Color(0.52, 0.59, 0.7, 1)
+shader_parameter/cloud_cover = 0.4
+shader_parameter/cloud_sharpness = 0.25
+shader_parameter/cloud_scale = 0.6
+shader_parameter/horizon_softness = 0.15
+shader_parameter/sun_glow = 0.6
+
+[sub_resource type="Sky" id="Sky_world"]
+sky_material = SubResource("ShaderMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_world"]
+background_mode = 2
+sky = SubResource("Sky_world")
+tonemap_mode = 2
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.63, 0.77, 0.89, 1)
+fog_depth_curve = 1.4
+fog_depth_begin = 60.0
+fog_depth_end = 150.0
+fog_sky_affect = 0.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_void"]
+size = Vector3(6000, 10, 6000)
+
+[node name="ProceduralWorld" type="Node3D"]
+script = ExtResource("1_world")
+settings = ExtResource("2_settings")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_world")
+
+[node name="Sun" type="DirectionalLight3D" parent="." groups=["origin_fixed"]]
+transform = Transform3D(0.81915, 0.40558, -0.40558, 0, 0.7071, 0.7071, 0.57358, -0.57923, 0.57923, 0, 40, 0)
+light_energy = 1.1
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 180.0
+
+[node name="Chunks" type="Node3D" parent="."]
+script = ExtResource("3_chunks")
+
+[node name="PlayerSpawn" type="Marker3D" parent="." groups=["player_spawn"]]
+
+[node name="KillPlane" type="Area3D" parent="." groups=["origin_fixed"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -40, 0)
+collision_layer = 0
+collision_mask = 6
+script = ExtResource("6_void")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="KillPlane"]
+shape = SubResource("BoxShape3D_void")
+
+[node name="MapCamera" type="Camera3D" parent="." groups=["origin_fixed"]]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 300, 0)
+projection = 1
+size = 430.0
+far = 1200.0
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+
+[node name="InventoryPanel" type="CanvasLayer" parent="."]
+script = ExtResource("7_panel")
+
+[node name="Debug" type="CanvasLayer" parent="."]
+visible = false
+script = ExtResource("8_debug")

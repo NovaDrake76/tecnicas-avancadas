@@ -175,6 +175,13 @@ func _menu_loop() -> void:
 	_menu.play()
 
 
+func world_ambience() -> void:
+	_stop_menu()
+	_fade(_room, SILENT, BED_DOWN, true)
+	_fade(_outdoors, _full(_outdoors), BED_UP)
+	_fade(_wind, _full(_wind), BED_UP)
+
+
 func _stop_menu() -> void:
 	if _menu.playing:
 		_fade(_menu, SILENT, 1.2, true)

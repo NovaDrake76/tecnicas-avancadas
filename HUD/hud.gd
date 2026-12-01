@@ -54,6 +54,7 @@ var _aim_tween: Tween
 var _spare_tween: Tween
 var _aiming := false
 var _last_detections := -1
+var _inventory: Inventory
 var _status_tween: Tween
 var _pouch: MagazinePouch
 var _belt: UtilityBelt
@@ -130,6 +131,22 @@ func _apply_readouts() -> void:
 		hopup_label.modulate = Color.WHITE
 	else:
 		hopup_label.visible = false
+
+
+func bind_inventory(inventory: Inventory) -> void:
+	_inventory = inventory
+	if not inventory.changed.is_connected(_on_inventory_changed):
+		inventory.changed.connect(_on_inventory_changed)
+	_on_inventory_changed()
+
+
+func _on_inventory_changed() -> void:
+	if _inventory == null:
+		return
+	objective_label.text = "INVENTORY"
+	targets_label.text = str(_inventory.total())
+	timer_label.text = "%d / %d SLOTS" % [_inventory.slots.size(), _inventory.capacity]
+	pulse(targets_label)
 
 
 func set_readouts(on: bool) -> void:

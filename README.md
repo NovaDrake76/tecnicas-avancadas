@@ -119,6 +119,43 @@ O jogador começa com a KESTREL e a HARRIER. As outras são compradas na bancada
 
 **Jogo em dupla.** O jogo sempre roda como servidor, mesmo sozinho, então existe um caminho de código só. Pela rede passam a posição, a rotação, a cabeça e a arma em mãos de cada jogador. O servidor decide tudo que muda o mundo: inimigos, alarme, objetivos e dano.
 
+## Atividade 3 - Mundo procedural
+
+No menu, **PROCEDURAL WORLD** abre um mundo gerado por código, sem missões e sem inimigos: o terreno nasce em pedaços em volta do jogador, tem uma caverna, itens para coletar, inventário e salvar e carregar. O jogador e o HUD são os mesmos do jogo de airsoft. A cena é `World/procedural_world.tscn` e todos os parâmetros ficam no recurso `World/world_settings.tres`, editável no Inspector.
+
+### Controles do mundo procedural
+
+| Tecla | Ação |
+|---|---|
+| E | Pegar um item |
+| I | Abrir e fechar o inventário |
+| F5 / F9 | Salvar / carregar |
+| F3 | Informações de depuração (posição verdadeira, chunk, origem, chunks carregados) |
+| F4 | Pintar cada chunk de uma cor, para ver as bordas |
+| F6 | Vista de cima, mostrando a grade 3x3 seguindo o jogador |
+| F7 | Andar rápido, para chegar longe e ver o floating origin |
+| F8 | Ligar e desligar o floating origin |
+
+### Decisões de modelagem
+
+**Ruído e parâmetros.** Perlin (`FastNoiseLite`, sem o fractal dele) com o fBm escrito por nós: 5 oitavas, persistência 0,5, lacunaridade 2, escala 0,006 (colinas de uns 170 m) e semente 7. O resultado vai de 0 a 1 e passa por uma curva de altura (recurso `Curve`) que achata as baixadas e levanta os picos, e depois é multiplicado pela altura máxima de 70 m. Mudar qualquer parâmetro e regenerar dá outro terreno, e não mudar nenhum dá o mesmo.
+
+**Faixas de altura.** Cinco faixas pela altura depois da curva: água (até 0,30), areia (até 0,34), campo (até 0,58), rocha (até 0,82) e neve. Cada faixa tem textura, cor e diz se é caminhável. A água não é: uma segunda colisão, que só o jogador enxerga, sobe 4 m acima da água e vira uma parede invisível na margem. Os tiros passam por ela.
+
+**Chunks.** Cada chunk tem 64 x 64 quadrados (65 x 65 vértices) com 2 m entre vértices, ou seja, 128 m de lado, e é uma malha própria (`ArrayMesh`) com colisão `HeightMapShape3D`. Sempre há 9 chunks carregados: o do jogador e os 8 vizinhos. O ruído é amostrado na coordenada global (`cx * 128 + x`), e as normais são calculadas com um vértice a mais de cada lado, também na coordenada global, então não aparece degrau nem emenda de sombra entre chunks. Os chunks são gerados em threads (`WorkerThreadPool`) e os que saem da grade voltam para um pool e são reaproveitados.
+
+**Chave dos itens.** Os itens nascem numa grade global de 8 em 8 m, com um deslocamento pequeno e fixo em cada ponto, onde um segundo ruído (fBm de 3 oitavas, escala 0,03, offset 1000) passa de 0,32, e só em faixa caminhável, pousados na altura do terreno. O próprio valor do ruído escolhe o tipo: perto do limiar é carregador de fuzil (comum) e quanto mais alto, pistola, cartuchos e por fim granada (rara). A chave é `semente:cx:cz:i`, onde `i` conta todos os candidatos que passam no teste, inclusive os já coletados, então coletar um item não muda a chave dos outros. Ao gerar um chunk, itens com a chave no conjunto de coletados não são criados.
+
+**Floating origin.** Quando o jogador passa de 512 m da origem da cena (configurável), tudo que está na raiz da cena é deslocado de volta por um número inteiro de chunks: o jogador, as BBs no ar e os efeitos, e os chunks são reposicionados pela coordenada deles. O deslocamento acumulado fica guardado, e a posição verdadeira é a posição na cena mais esse deslocamento. É ela que entra no ruído, na conta do chunk, na chave dos itens e no save. O deslocamento acontece no passo de física, então a velocidade continua a mesma, inclusive no meio de um pulo.
+
+**Caverna.** Autômato celular numa grade de 24 x 24 células de 2 m. A grade começa com 47% de paredes sorteadas com uma semente derivada da semente do mundo e da coordenada do chunk, com a borda sempre parede. Depois vêm 5 passos da regra de vizinhança de Moore (mais de 4 paredes em volta vira parede, menos de 4 vira chão, exatamente 4 fica como está). Um flood fill encontra as salas, as menores que 14 células são fechadas, túneis ligam as salas que sobraram até ficar uma só, e a entrada é aberta no lado da borda mais perto da sala principal. A grade vira um bloco de rocha: chão, paredes de 4,5 m, teto e um topo irregular, com o terreno aplainado embaixo dela. Um em cada 4 chunks pode ter caverna, se o terreno ali for seco e não variar mais de 22 m. Dentro dela há cristais para coletar e luzes. O jogador começa perto da entrada da caverna mais próxima.
+
+A caverna fica num bloco de rocha sobre o terreno, e não embaixo dele, porque o terreno de cada chunk é um mapa de altura: para entrar por baixo seria preciso furar a malha e a colisão. O terreno é aplainado só dentro do próprio chunk, então a borda com os vizinhos continua sem degrau. Caverna sem entrada ou sem saída não acontece: a entrada é aberta depois que as salas viram uma só e vai até ela, então todo o chão é alcançável a partir de fora. Uma grade que terminasse sem nenhum chão não ganharia porta, e o chunk ficaria sem caverna.
+
+**Inventário.** A classe `Inventory` é só dados: uma lista de slots com o id do item e a quantidade, 8 slots e uma pilha máxima por tipo. Quando muda, ela emite o sinal `changed`, e o HUD (a contagem no canto) e a tela do inventário escutam esse sinal. Se não cabe, a coleta falha com aviso e o item fica no chão.
+
+**Salvar e carregar.** O save fica em `user://world_save.json` e guarda a semente, os parâmetros do ruído, as chaves coletadas, o inventário e a posição verdadeira do jogador. Carregar descarta os chunks, reconstrói o mundo daquela semente e põe o jogador no lugar, sem os itens já coletados.
+
 ## Organização do projeto
 
 | Pasta | Conteúdo |
@@ -129,5 +166,6 @@ O jogador começa com a KESTREL e a HARRIER. As outras são compradas na bancada
 | `Characters/Enemy/` | Inimigos |
 | `Components/` | Peças reutilizáveis (objetivos, interação, visão, navegação) |
 | `Levels/` | Fases, esconderijo e terrenos |
+| `World/` | Mundo procedural: ruído, chunks, caverna, itens, inventário e save |
 | `HUD/` e `UI/` | Interface do jogo, menus, quadro de missões e briefing |
 | `Models/`, `Textures/`, `Sounds/`, `Fonts/`, `Shaders/` | Assets |

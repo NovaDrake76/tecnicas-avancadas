@@ -3,6 +3,7 @@ extends CanvasLayer
 
 const TITLE := "KIWI EMPIRE"
 const GAME_SCENE := "res://main.tscn"
+const WORLD_SCENE := "res://World/procedural_world.tscn"
 
 var _root: Control
 var _menu: VBoxContainer
@@ -23,6 +24,7 @@ func _ready() -> void:
 	MenuStyle.label(_menu, "Ghost Kiwi Recon", MenuStyle.T_LABEL)
 	MenuStyle.spacer(_menu, 40)
 	MenuStyle.button(_menu, "PLAY", start_game)
+	MenuStyle.button(_menu, "PROCEDURAL WORLD", start_world)
 	MenuStyle.button(_menu, "CO-OP", func() -> void: _show(_lobby))
 	MenuStyle.button(_menu, "OPTIONS", func() -> void: _show(_options))
 	MenuStyle.button(_menu, "QUIT", func() -> void: get_tree().quit())
@@ -42,6 +44,12 @@ func start_game() -> void:
 	Net.leave()
 	await Fade.cover()
 	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+func start_world() -> void:
+	Net.leave()
+	await Fade.cover()
+	get_tree().change_scene_to_file(WORLD_SCENE)
 
 
 func _show(which: Control) -> void:
