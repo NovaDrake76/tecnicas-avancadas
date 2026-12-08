@@ -1,6 +1,6 @@
 # Kiwi Empire
 
-Jogo de airsoft em primeira pessoa feito para a disciplina **Técnicas Avançadas de Desenvolvimento de Jogos** (Atividade 1 - Airsoft).
+Jogo de airsoft em primeira pessoa feito para a disciplina **Técnicas Avançadas de Desenvolvimento de Jogos**: começou na Atividade 1 (airsoft), ganhou o mundo procedural na Atividade 3 e virou o trabalho final, com geração procedural dentro das missões (veja [Trabalho final](#trabalho-final---geração-procedural-na-partida)).
 
 Você é um operador infiltrado em bases do império kiwi. As armas são de airsoft e as BBs são simuladas de verdade: arrasto do ar, efeito Magnus do hop-up, massa da esfera e energia da mola. Dá para jogar sozinho ou em dupla na mesma rede.
 
@@ -54,9 +54,11 @@ A missão falha se o jogador fica sem vida. Em dupla, quem cai pode ser levantad
 
 | Missão | Fase | Objetivo |
 |---|---|---|
-| 1 | The Motor Pool | Pegar a maleta do telêmetro na casa e sair pelo sudeste |
-| 2 | The Ridge Post | Pegar a outra maleta dentro do posto murado e sair pelo muro sul |
-| 3 | The Village | Pegar o registro de sinais na casa de comando e descer pela estrada |
+| 1 | The Motor Pool | Achar e pegar a maleta do telêmetro no pátio e sair pela saída marcada |
+| 2 | The Ridge Post | Achar e pegar a outra maleta no posto do morro e sair pela saída marcada |
+| 3 | The Village | Achar e pegar o registro de sinais na vila e sair pela saída marcada |
+
+Onde ficam o item e a saída muda a cada partida (veja o trabalho final).
 
 ## Controles
 
@@ -118,6 +120,42 @@ O jogador começa com a KESTREL e a HARRIER. As outras são compradas na bancada
 **Inimigos.** Cada kiwi é uma máquina de estados (calmo, desconfiado, chamando no rádio, caçando, fugindo para a sirene, caído) com componentes separados para visão, voz, corpo e arma. A visão é um cone com alcance que depende da postura do jogador: em pé ele é visto de mais longe do que agachado ou deitado. O caminho dos inimigos usa uma malha de navegação gerada quando a fase carrega.
 
 **Jogo em dupla.** O jogo sempre roda como servidor, mesmo sozinho, então existe um caminho de código só. Pela rede passam a posição, a rotação, a cabeça e a arma em mãos de cada jogador. O servidor decide tudo que muda o mundo: inimigos, alarme, objetivos e dano.
+
+## Trabalho final - geração procedural na partida
+
+Vídeo de uma partida do começo ao fim: https://youtu.be/xry2Bkpc-2Q
+
+O jogo é o mesmo das atividades anteriores, e o GDD entregue antes da implementação descreve o que mudou: cada partida de uma missão tem uma **seed**, e a seed decide onde estão a maleta, a saída e os suprimentos, e como sopra o vento. O jogador não pode decorar a missão: precisa observar a base com o binóculo antes de entrar e corrigir os tiros longos pelo vento.
+
+### Uma partida
+
+1. No menu, **PLAY** leva ao esconderijo. No quadro de missões, escolha a missão e aperte **DEPLOY**.
+2. O briefing conta a missão enquanto a fase carrega e mostra no topo a seed da partida, o vento máximo da missão e os controles principais. **Enter** começa.
+3. **Objetivo:** achar o item (ele tem uma luz própria), pegá-lo segurando **E** até o anel fechar e chegar à saída, que só aparece como marcador depois que o item foi pego. O objetivo fica no canto da tela e o vento no topo.
+4. **Vitória:** chegar à saída com o item. O boletim mostra a nota, os pontos e a seed, e o jogo volta ao esconderijo com a próxima missão liberada. Concluir as três missões mostra o fim da campanha com a nota de cada uma.
+5. **Derrota:** ficar sem vida. O boletim diz que a missão falhou e como tentar de novo: o quadro abre na mesma missão e a nova tentativa usa a mesma seed, para que o que o jogador aprendeu daquela disposição valha. Depois de uma vitória, a próxima partida sorteia outra seed.
+
+Todas as teclas estão em **Esc > OPTIONS > CONTROLS**.
+
+### Os dois conceitos de geração procedural
+
+**Itens por mapa de densidade, com chave e persistência.** Cada missão tem pontos candidatos para o item, para a saída e para caixas de suprimento (`Marker3D` nos grupos `spot_item`, `spot_exfil` e `spot_supply`). No início da partida, um ruído fBm (a mesma classe `TerrainNoise` da Atividade 3, escala 0,045, 3 oitavas) com a seed da partida é amostrado na posição de cada candidato: o item vai para o candidato de maior densidade do seu grupo, a saída também, e uma caixa de suprimento aparece em cada candidato cuja densidade passa de 0 (mais ou menos metade deles), com um tipo de carregador sorteado pela seed. Cada caixa tem a chave `seed:missão:supply:índice`. Pegar uma caixa guarda a chave, e enquanto a seed for a mesma (reiniciar ou tentar de novo depois de perder) a caixa não volta. Uma seed nova esquece o que foi pego. O código está em `Components/seeded_placement.gd`.
+
+**Ruído no tempo: o vento.** O autoload `Wind` lê a direção e as rajadas de um ruído Perlin amostrado ao longo do relógio da missão, com a seed da partida: a direção passeia em torno de uma direção base e a força varia entre 35% e 100% do vento máximo da missão (1,2, 1,8 e 2,4 m/s nas três missões). O vento entra na física de cada BB como arrasto contra o ar em movimento: `ar = velocidade - vento`, e o arrasto é calculado com essa velocidade relativa. Com 3 m/s de vento lateral e 1,49 J, uma BB de 0,20 g desvia 0,55 m em 26 m e uma de 0,40 g desvia 0,29 m, por isso BBs mais pesadas passam a valer a compra. O indicador no topo da tela mostra para onde o vento sopra em relação a onde o jogador olha. O esconderijo e o estande de tiro não têm vento.
+
+Os dois saem de uma única seed, e em dupla os dois computadores calculam a disposição e o vento a partir dela: só a seed passa pela rede.
+
+### Mapa impossível
+
+Depois do sorteio, o jogo confere cada escolha na malha de navegação que a fase gera: os polígonos são agrupados em ilhas pelos vértices que compartilham, e o item e a saída precisam estar na mesma ilha em que o jogador começa, com pelo menos 18 m entre os dois. Se a seed falha, ela é incrementada e o sorteio é refeito, até 24 vezes, e a seed que passa é a mostrada ao jogador. A malha de navegação é feita para os kiwis e é mais restrita que o jogador: nas casas de piso elevado das missões 1 e 2 ela não entra, então o lugar original do item, que foi colocado à mão pelo level designer, é marcado como confiável e não passa por essa verificação.
+
+### Diferenças em relação ao GDD
+
+- **Os pontos candidatos não foram colocados à mão, um a um.** Uma ferramenta gera a malha de navegação de cada fase, fica só com o que é alcançável a partir do início, e escolhe pontos espalhados e com espaço livre em volta. O lugar original do item e da saída de cada fase continua sendo um dos candidatos. Motivo: garantir que todo candidato seja alcançável antes mesmo da verificação de mapa impossível.
+- **Progressão da dificuldade procedural:** o GDD dizia que as missões mais avançadas teriam vento mais forte e mais variável e mais lugares para o item. O vento máximo cresce de missão para missão, mas a variação e o número de lugares são parecidos nas três (6 lugares para o item nas missões 1 e 2, 5 na terceira). Motivo: tempo; a terceira missão já é a maior.
+- **Tentar de novo depois de perder** não é um botão na tela de derrota: o boletim diz como fazer, e o quadro de missões abre na missão perdida, com a mesma seed. Motivo: a derrota já voltava ao esconderijo, e o quadro é o único lugar de onde se entra numa missão.
+- **O briefing mostra também os controles principais**, além da seed e do vento. Motivo: o estado "início da partida" pede que o jogador saiba os controles.
+- **Do escopo desejável**, entrou a build para Linux. Não entraram o campo para digitar uma seed, os postos e rotas dos kiwis sorteados pela seed, bandeiras e vegetação com vento, o tremor da mira, a missão extra no mundo da Atividade 3 e o salvar no meio da missão.
 
 ## Atividade 3 - Mundo procedural
 

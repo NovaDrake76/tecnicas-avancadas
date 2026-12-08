@@ -21,11 +21,12 @@ signal watcher_changed(kiwi: Node3D, value: float)
 signal watcher_tier(kiwi: Node3D, tier: int)
 signal detections_changed(count: int)
 signal shot_hit(lethal: bool)
+signal seed_changed(value: int)
 
 const LEVELS := [
-	{"path": "res://Levels/level_01-A.tscn", "name": "The Motor Pool", "par": 100.0, "reinforcements": true,
+	{"path": "res://Levels/level_01-A.tscn", "name": "The Motor Pool", "wind": 1.2, "par": 100.0, "reinforcements": true,
 		"optional": ["no_shots", "horn_cut", "no_body_found", "ghost"],
-		"brief": "A motor pool in a valley behind the coast: a garage, a house, sheds, a truck and wrecked cars, walled on the west. The birds keep a range-finder case in the house: take it and get out to the south-east. You start north-west of the compound. Five hold it: three sentries, a sniper on the container at the east edge and another on the house roof. The horn stands by the fuel drums, and a bird that sees you runs for it.",
+		"brief": "A motor pool in a valley behind the coast: a garage, a house, sheds, a truck and wrecked cars, walled on the west. The birds keep a range-finder case here and move it every night: find it, take it and get out by the way marked once you have it. You start north-west. Five hold it: three sentries, a sniper on the container at the east edge and another on the house roof. The horn stands by the fuel drums, and a bird that sees you runs for it.",
 		"image": "res://UI/missions/level_01-A.png",
 		"briefing": [
 			{"view": [-14.0, 136.0, 1.0], "time": 0.0, "hold": 0.6},
@@ -39,13 +40,13 @@ const LEVELS := [
 			{"clear": true, "say": "YOUR MISSION: INFILTRATE THE EMPIRE AND BREAK IT FROM THE INSIDE.", "hold": 1.6},
 			{"clear": true, "view": [-37.9, 176.6, 7.0], "time": 2.6, "say": "DEPLOYMENT: POINT X. BAY OF PLENTY, NORTH ISLAND.", "hold": 0.4},
 			{"mark": [-37.75, 176.9, "POINT X"], "hold": 0.8},
-			{"say": "FIRST TASK: A MOTOR POOL IN A VALLEY BEHIND THE COAST. THE BIRDS KEEP A RANGE-FINDER CASE IN THE HOUSE.", "hold": 1.0},
+			{"say": "FIRST TASK: A MOTOR POOL IN A VALLEY BEHIND THE COAST. THE BIRDS KEEP A RANGE-FINDER CASE THERE AND MOVE IT EVERY NIGHT.", "hold": 1.0},
 			{"say": "FIVE BIRDS HOLD IT. A SNIPER ON THE CONTAINER, ANOTHER ON THE HOUSE ROOF, A HORN BY THE FUEL DRUMS.", "hold": 1.2},
-			{"say": "TAKE THE CASE AND GET OUT TO THE SOUTH-EAST.", "hold": 1.0},
+			{"say": "FIND THE CASE BEFORE YOU GO IN. THE WAY OUT IS MARKED ONCE YOU HAVE IT. READ THE WIND BEFORE A LONG SHOT.", "hold": 1.0},
 		]},
-	{"path": "res://Levels/level_02-A.tscn", "name": "The Ridge Post", "par": 110.0, "reinforcements": true,
+	{"path": "res://Levels/level_02-A.tscn", "name": "The Ridge Post", "wind": 1.8, "par": 110.0, "reinforcements": true,
 		"optional": ["no_shots", "horn_cut", "no_body_found", "ghost"],
-		"brief": "A walled post with a gatehouse on a hilltop inland from the coast, a handful of buildings inside the wall and a road winding past below. You start at the foot of the hill to the north. The other range-finder case is kept inside the wall: take it and get out past the south wall. Six hold the post: four sentries, a sniper on each of two rooftops, and the horn in the yard.",
+		"brief": "A walled post with a gatehouse on a hilltop inland from the coast, a handful of buildings inside the wall and a road winding past below. You start at the foot of the hill to the north. The other range-finder case is up there, never where it was: find it, take it and leave by the marked way. Six hold the post: four sentries, a sniper on each of two rooftops, and the horn in the yard.",
 		"image": "res://UI/missions/level_02-A.png",
 		"briefing": [
 			{"view": [-14.0, 136.0, 1.0], "time": 0.0, "stain": ["NZL", "AUS-E", "PNG", "IDN", "PHL", "THA", "KHM", "VNM", "LAO", "CN-GX", "CN-FJ", "CN-ZJ", "JPN", "KOR"], "stagger": 0.08, "hold": 0.8},
@@ -53,13 +54,13 @@ const LEVELS := [
 			{"say": "THE CASE FROM THE MOTOR POOL WAS HALF A SET. THE OTHER HALF WENT INLAND, UP TO A POST ON THE HIGH GROUND.", "hold": 1.0},
 			{"clear": true, "view": [-38.2, 176.7, 5.0], "time": 2.6, "mark": [-37.75, 176.9, "THE MOTOR POOL", "done"], "say": "A WALLED POST ON A HILLTOP INLAND FROM THE COAST.", "hold": 0.4},
 			{"line": [-37.75, 176.9, -38.45, 176.55], "mark": [-38.45, 176.55, "THE RIDGE POST"], "hold": 1.0},
-			{"say": "YOU START AT THE FOOT OF THE HILL TO THE NORTH. THE CASE IS INSIDE THE WALL.", "hold": 1.0},
+			{"say": "YOU START AT THE FOOT OF THE HILL TO THE NORTH. THE CASE IS UP THERE, AND NOT WHERE IT WAS YESTERDAY.", "hold": 1.0},
 			{"say": "FOUR SENTRIES, A SNIPER ON EACH OF TWO ROOFTOPS, AND A HORN IN THE YARD.", "hold": 1.2},
-			{"say": "TAKE THE CASE AND GET OUT PAST THE SOUTH WALL.", "hold": 1.0},
+			{"say": "FIND THE CASE, TAKE IT, AND LEAVE BY THE WAY MARKED ONCE YOU HAVE IT. THE WIND IS STRONGER ON THE HILL.", "hold": 1.0},
 		]},
-	{"path": "res://Levels/level_06.tscn", "name": "The Village", "par": 150.0, "reinforcements": true,
+	{"path": "res://Levels/level_06.tscn", "name": "The Village", "wind": 2.4, "par": 150.0, "reinforcements": true,
 		"optional": ["no_shots", "horn_cut", "no_body_found", "ghost"],
-		"brief": "A hill village the empire emptied and garrisoned, cut into a mountainside in three terraces. You start on the spur to the east, above it: look before you move. The signal log is upstairs in the command house; the way out is the road down to the valley. Twelve sentries hold it, with a sniper on the barracks roof, a mortar on the upper terrace, an armoured bird on the street and a charger by the garage. The horn is inside the east gate. There are more ways in than the gates.",
+		"brief": "A hill village the empire emptied and garrisoned, cut into a mountainside in three terraces. You start on the spur to the east, above it: look before you move. The signal log is somewhere in the village; the way out is marked once you have it. Twelve sentries hold it, with a sniper on the barracks roof, a mortar on the upper terrace, an armoured bird on the street and a charger by the garage. The horn is inside the east gate. There are more ways in than the gates.",
 		"image": "res://UI/missions/level_06.png",
 		"briefing": [
 			{"view": [-14.0, 136.0, 1.0], "time": 0.0, "stain": ["NZL", "AUS-E", "PNG", "IDN", "PHL", "THA", "KHM", "VNM", "LAO", "CN-GX", "CN-FJ", "CN-ZJ", "JPN", "KOR"], "stagger": 0.08, "hold": 0.8},
@@ -68,7 +69,7 @@ const LEVELS := [
 			{"clear": true, "view": [-41.1, 175.3, 4.6], "time": 2.6, "mark": [-38.45, 176.55, "THE RIDGE POST", "done"], "say": "A HILL VILLAGE IN THE RIMUTAKA RANGE, EMPTIED AND GARRISONED.", "hold": 0.2},
 			{"line": [-38.45, 176.55, -41.1, 175.32], "mark": [-41.1, 175.32, "THE VILLAGE"], "hold": 1.0},
 			{"say": "YOU START BEHIND THE SPUR ABOVE IT. LOOK BEFORE YOU MOVE.", "hold": 1.0},
-			{"say": "THE SIGNAL LOG IS UPSTAIRS IN THE COMMAND HOUSE. THE WAY OUT IS THE ROAD DOWN TO THE VALLEY.", "hold": 1.2},
+			{"say": "THE SIGNAL LOG IS SOMEWHERE IN THE VILLAGE. THE WAY OUT IS MARKED ONCE YOU HAVE IT. THE WIND COMES DOWN THE MOUNTAIN.", "hold": 1.2},
 			{"say": "TWELVE SENTRIES, A SNIPER ON THE BARRACKS ROOF, A MORTAR, AN ARMOURED BIRD, A CHARGER. THE HORN IS INSIDE THE EAST GATE.", "hold": 1.2},
 			{"say": "THERE ARE MORE WAYS IN THAN THE GATES.", "hold": 1.0},
 		]},
@@ -188,6 +189,11 @@ var completed := {}
 var open_all := OS.has_feature("editor")
 var shelved_on_board := false
 var best_grades := {}
+var run_seed := 0
+var taken := {}
+var placement := {}
+var next_seed := -1
+var retry_of := -1
 
 var _level_score := 0
 var _gun_bound := false
@@ -254,6 +260,35 @@ func _report_down(_who: int) -> void:
 		if who != null and who.is_alive():
 			return
 	fail_level()
+
+
+func roll_seed() -> int:
+	if next_seed >= 0:
+		var asked := next_seed
+		next_seed = -1
+		return asked
+	if retry_of == level_index and run_seed > 0:
+		return run_seed
+	return randi() % 900000 + 100000
+
+
+func set_seed(value: int) -> void:
+	if value == run_seed:
+		return
+	run_seed = value
+	taken.clear()
+	seed_changed.emit(run_seed)
+
+
+func set_seed_settled(value: int) -> void:
+	if value == run_seed:
+		return
+	run_seed = value
+	seed_changed.emit(run_seed)
+
+
+func mission_key() -> String:
+	return level_path().get_file().get_basename()
 
 
 func restart_level() -> bool:
@@ -417,6 +452,8 @@ func is_unlocked(index: int) -> bool:
 
 
 func suggested_level() -> int:
+	if retry_of >= 0 and retry_of < level_count() and is_unlocked(retry_of):
+		return retry_of
 	var furthest := -1
 	for i in completed.keys():
 		furthest = maxi(furthest, int(i))
@@ -692,6 +729,7 @@ func fail_level() -> void:
 		return
 	_level_score = 0
 	_last_gained = 0
+	retry_of = level_index
 	_set_state(State.FAILED)
 	var s := _summary()
 	for key in ["grade", "grade_stealth", "grade_accuracy", "grade_time"]:
@@ -706,6 +744,7 @@ func _clear_level() -> void:
 	if not multiplayer.is_server():
 		return
 	_level_score = _score_level()
+	retry_of = -1
 	var was_done := all_done()
 	_last_gained = record_result(level_index, _level_score)
 	run_score += _last_gained
@@ -799,7 +838,16 @@ func _summary() -> Dictionary:
 		"missions": level_count(),
 		"all_done": all_done(),
 		"last": level_index + 1 >= level_count(),
+		"seed": run_seed,
+		"campaign": campaign_letters(),
 	}
+
+
+func campaign_letters() -> Array:
+	var out := []
+	for i in level_count():
+		out.append(grade_letter(best_grade(i)) if completed.has(i) else "-")
+	return out
 
 
 func _set_state(value: int) -> void:

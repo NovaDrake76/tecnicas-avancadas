@@ -76,7 +76,7 @@ func _report_in() -> void:
 	for node in players.get_children():
 		_make_player.rpc_id(newcomer, String(node.name).to_int())
 	_make_player.rpc(newcomer)
-	_send_world.rpc_id(newcomer, Run.state, Run.level_index)
+	_send_world.rpc_id(newcomer, Run.state, Run.level_index, Run.run_seed)
 
 
 func _on_peer_left(id: int) -> void:
@@ -117,8 +117,9 @@ func _go_armory() -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _go_level(index: int, briefed: bool) -> void:
+func _go_level(index: int, briefed: bool, seed_value: int) -> void:
 	Run.level_index = index
+	Run.set_seed(seed_value)
 	_waves = 0
 	if PauseMenu.is_open():
 		PauseMenu.close()
@@ -147,10 +148,10 @@ func _on_briefing_go() -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _send_world(run_state: int, index: int) -> void:
+func _send_world(run_state: int, index: int, seed_value: int) -> void:
 	Run.level_index = index
 	if run_state == Run.State.PLAYING:
-		_go_level(index, false)
+		_go_level(index, false, seed_value)
 	else:
 		_go_armory()
 
@@ -158,13 +159,13 @@ func _send_world(run_state: int, index: int) -> void:
 func _on_deploy(briefed: bool) -> void:
 	if not multiplayer.is_server():
 		return
-	_go_level.rpc(Run.level_index, briefed and Run.has_briefing(Run.level_index))
+	_go_level.rpc(Run.level_index, briefed and Run.has_briefing(Run.level_index), Run.roll_seed())
 
 
 func _on_restart(index: int) -> void:
 	if not multiplayer.is_server():
 		return
-	_go_level.rpc(index, false)
+	_go_level.rpc(index, false, Run.run_seed)
 
 
 func _load_level() -> void:
@@ -190,7 +191,9 @@ func _load_level() -> void:
 func _begin() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	NavBake.bake(_level, _level)
+	var region := NavBake.bake(_level, _level)
+	Run.placement = SeededPlacement.apply(_level, region, Run.run_seed, Run.mission_key(), Run.taken)
+	Run.set_seed_settled(int(Run.placement["seed"]))
 	if briefing.is_open():
 		briefing.loaded()
 		if not briefing.is_released():

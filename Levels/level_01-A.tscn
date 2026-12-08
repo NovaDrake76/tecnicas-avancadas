@@ -1159,6 +1159,7 @@ transform = Transform3D(0.76396006, 0, 0.6452637, 0, 1, 0, -0.6452637, 0, 0.7639
 [node name="ObjectiveExfil" type="Node3D" parent="." unique_id=814291358]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.843924, 0, 37.69245)
 script = ExtResource("44_ndc6j")
+spot_group = &"spot_exfil"
 id = &"exfil"
 kind = 3
 label = "Get out"
@@ -1167,6 +1168,7 @@ reach = 3.5
 [node name="ObjectiveCase" type="Node3D" parent="." unique_id=782418761]
 transform = Transform3D(0.5705882, 0, 0.8212363, 0, 1, 0, -0.8212363, 0, 0.5705882, -63.898785, 1.0701267, -10.8915825)
 script = ExtResource("44_ndc6j")
+spot_group = &"spot_item"
 id = &"case"
 label = "Take the range-finder case"
 prompt = "Take the case"
@@ -1190,3 +1192,54 @@ magazine = ExtResource("47_yxwix")
 [node name="PickupMachine" parent="." unique_id=1975481043 instance=ExtResource("45_g2o7o")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -59.210888, 0, -6.3577642)
 magazine = ExtResource("48_h7ewk")
+
+[node name="SpotItem1" type="Marker3D" parent="." groups=["spot_item"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.900, 0.100, 0.600)
+
+[node name="SpotItem2" type="Marker3D" parent="." groups=["spot_item"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.700, 0.100, -13.600)
+
+[node name="SpotItem3" type="Marker3D" parent="." groups=["spot_item"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.300, 0.000, -17.800)
+
+[node name="SpotItem4" type="Marker3D" parent="." groups=["spot_item"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80.913, 0.011, -5.203)
+
+[node name="SpotItem5" type="Marker3D" parent="." groups=["spot_item"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -78.281, 1.130, -23.103)
+
+[node name="SpotExfil1" type="Marker3D" parent="." groups=["spot_exfil"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -129.181, 0.923, -48.418)
+
+[node name="SpotExfil2" type="Marker3D" parent="." groups=["spot_exfil"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.602, 0.000, -69.701)
+
+[node name="SpotExfil3" type="Marker3D" parent="." groups=["spot_exfil"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -115.389, 6.162, 45.192)
+
+[node name="SpotExfil4" type="Marker3D" parent="." groups=["spot_exfil"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.204, 0.271, -13.194)
+
+[node name="SpotSupply1" type="Marker3D" parent="." groups=["spot_supply"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -65.100, 0.450, 0.000)
+
+[node name="SpotSupply2" type="Marker3D" parent="." groups=["spot_supply"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.300, 0.450, -10.500)
+
+[node name="SpotSupply3" type="Marker3D" parent="." groups=["spot_supply"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68.594, 0.450, -23.407)
+
+[node name="SpotSupply4" type="Marker3D" parent="." groups=["spot_supply"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -71.300, 0.450, -6.100)
+
+[node name="SpotSupply5" type="Marker3D" parent="." groups=["spot_supply"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -78.299, 0.751, -13.393)
+
+[node name="SpotSupply6" type="Marker3D" parent="." groups=["spot_supply"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55.800, 0.450, -18.700)
+
+[node name="SpotItem0" type="Marker3D" parent="." groups=["spot_item", "spot_trusted"]]
+transform = Transform3D(0.5705882, 0, 0.8212363, 0, 1, 0, -0.8212363, 0, 0.5705882, -63.898785, 1.0701267, -10.8915825)
+
+[node name="SpotExfil0" type="Marker3D" parent="." groups=["spot_exfil"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.843924, 0, 37.69245)

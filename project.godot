@@ -34,6 +34,7 @@ Settings="*res://Autoload/settings.gd"
 UiSfx="*res://Autoload/ui_sfx.gd"
 Fade="*res://Autoload/transition.gd"
 PauseMenu="*res://UI/pause_menu.gd"
+Wind="*res://Autoload/wind.gd"
 
 [display]
 

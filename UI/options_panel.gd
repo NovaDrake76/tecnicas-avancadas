@@ -135,7 +135,11 @@ func _controls() -> Control:
 	return page
 
 
-func _binding(actions: Array) -> String:
+static func binding(actions: Array) -> String:
+	return _binding(actions)
+
+
+static func _binding(actions: Array) -> String:
 	var keys: Array[String] = []
 	for action in actions:
 		for event in InputMap.action_get_events(StringName(action)):
@@ -148,7 +152,7 @@ func _binding(actions: Array) -> String:
 	return "  ".join(keys)
 
 
-func _mouse_name(button: int) -> String:
+static func _mouse_name(button: int) -> String:
 	match button:
 		MOUSE_BUTTON_LEFT:
 			return "LEFT MOUSE"

@@ -19,6 +19,8 @@
 [ext_resource type="Script" path="res://HUD/belief_marker.gd" id="14_belief"]
 [ext_resource type="Script" path="res://HUD/team_markers.gd" id="15_team"]
 
+[ext_resource type="Script" path="res://HUD/wind_gauge.gd" id="wind_gauge_1"]
+
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
 
@@ -398,6 +400,16 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("10_way")
+
+[node name="WindGauge" type="Control" parent="Root"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("wind_gauge_1")
 
 [node name="BeliefMarker" type="Control" parent="Root"]
 unique_name_in_owner = true

@@ -32,6 +32,8 @@ var _map: BriefingMap
 var _head: Label
 var _title: Label
 var _stamp: Label
+var _seed: Label
+var _keys: Label
 var _console: VBoxContainer
 var _foot: HBoxContainer
 var _key: KeyCap
@@ -84,6 +86,13 @@ func _build() -> void:
 	_title = _label(FACE_BOLD, T_LINE, INK)
 	_title.position = Vector2(MARGIN, MARGIN + T_HEAD * 1.5)
 	_root.add_child(_title)
+
+	_seed = _label(FACE, T_SMALL, DIM)
+	_seed.position = Vector2(MARGIN, MARGIN + T_HEAD * 1.5 + T_LINE * 1.6)
+	_root.add_child(_seed)
+	_keys = _label(FACE, T_SMALL, DIM)
+	_keys.position = Vector2(MARGIN, MARGIN + T_HEAD * 1.5 + T_LINE * 1.6 + T_SMALL * 1.7)
+	_root.add_child(_keys)
 
 	_stamp = _label(FACE_BOLD, T_HEAD, HOT)
 	_stamp.text = "EYES ONLY"
@@ -186,6 +195,8 @@ func present() -> void:
 	var row := Run.LEVELS[_index] as Dictionary
 	_head.text = "GHOST KIWI RECON  //  MISSION %02d BRIEFING" % (_index + 1)
 	_title.text = String(row.get("name", "")).to_upper()
+	_seed.text = ""
+	_keys.text = ""
 	visible = true
 	_dots = 0.0
 	_refresh_footer()
@@ -194,6 +205,8 @@ func present() -> void:
 
 func loaded() -> void:
 	_loaded = true
+	_seed.text = seed_line(_index)
+	_keys.text = controls_line()
 	_refresh_footer()
 
 
@@ -217,6 +230,32 @@ func release() -> void:
 		_play_id += 1
 		visible = false
 	dismissed.emit()
+
+
+static func seed_line(index: int) -> String:
+	var wind := float((Run.LEVELS[index] as Dictionary).get("wind", 0.0))
+	var text := "SEED %d" % Run.run_seed
+	if wind > 0.0:
+		text += "  //  WIND UP TO %.1f M/S" % wind
+	return text
+
+
+static func controls_line() -> String:
+	var rows := [["MOVE", ["move_forward", "move_left", "move_back", "move_right"]], ["RUN", ["sprint"]],
+		["CROUCH", ["crouch"]], ["PRONE", ["prone"]], ["TAKEDOWN", ["takedown"]], ["BINOCULARS", ["binoculars"]],
+		["TAKE", ["interact"]], ["FIRE", ["fire"]], ["AIM", ["aim"]]]
+	var parts: Array[String] = []
+	for row in rows:
+		parts.append("%s %s" % [row[0], OptionsPanel.binding(row[1] as Array).replace("  ", "")])
+	return "  //  ".join(parts) + "  //  EVERY KEY: ESC, OPTIONS"
+
+
+func controls_text() -> String:
+	return _keys.text
+
+
+func seed_text() -> String:
+	return _seed.text
 
 
 func is_open() -> bool:

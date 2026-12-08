@@ -22,6 +22,8 @@ enum Kind {
 @export var label := "Objective"
 ## optional ones pay points and never hold the mission open.
 @export var optional := false
+## when set, each run moves this objective onto one of the level's markers in this group, picked by the run's seed.
+@export var spot_group: StringName = &""
 
 @export_group("Work")
 ## how long the player has to stay on it.

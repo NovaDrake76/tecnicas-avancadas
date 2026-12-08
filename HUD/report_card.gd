@@ -289,6 +289,29 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+static func hint_line(title: String) -> String:
+	if title.contains("FAILED"):
+		return "PRESS ENTER TO RETURN TO THE ARMORY.  THE BOARD HOLDS THIS MISSION ON THE SAME SEED: DEPLOY TO TRY AGAIN"
+	return "PRESS ENTER TO RETURN TO THE ARMORY"
+
+
+func hint_text() -> String:
+	return _hint.text
+
+
+static func mission_line(s: Dictionary, title: String) -> String:
+	var text := String(s.get("name", "")).to_upper()
+	if int(s.get("seed", 0)) > 0:
+		text += "   //   SEED %d" % int(s["seed"])
+	if title.begins_with("ALL"):
+		text += "   //   CAMPAIGN  %s" % "  ".join(PackedStringArray(s.get("campaign", [])))
+	return text
+
+
+func mission_text() -> String:
+	return _mission.text
+
+
 func heading() -> String:
 	return _title.text
 
@@ -296,7 +319,8 @@ func heading() -> String:
 func play(s: Dictionary, title: String) -> void:
 	_kill()
 	_title.text = title
-	_mission.text = String(s.get("name", "")).to_upper()
+	_mission.text = mission_line(s, title)
+	_hint.text = hint_line(title)
 	var seen := int(s.get("detections", 0))
 	_stats[0].text = "%d / %d" % [int(s.get("targets", 0)), int(s.get("total", 0))]
 	_stats[1].text = "%d" % int(s.get("shots", 0))

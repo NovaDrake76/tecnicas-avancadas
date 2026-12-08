@@ -130,8 +130,8 @@ func _physics_process(_delta: float) -> void:
 
 	var dir := vel / speed
 
-	var drag_mag := 0.5 * AIR_DENSITY * DRAG_COEFF * _area * speed * speed
-	apply_central_force(-dir * drag_mag)
+	var air := vel - Wind.velocity
+	apply_central_force(-air * (0.5 * AIR_DENSITY * DRAG_COEFF * _area * air.length()))
 
 	var spin_axis := dir.cross(Vector3.UP)
 	if spin_axis.length_squared() > 0.000001:
