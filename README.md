@@ -125,6 +125,8 @@ O jogador começa com a KESTREL e a HARRIER. As outras são compradas na bancada
 
 Vídeo de uma partida do começo ao fim: https://youtu.be/xry2Bkpc-2Q
 
+GDD: [docs/GDD-Kiwi-Empire.pdf](docs/GDD-Kiwi-Empire.pdf)
+
 O jogo é o mesmo das atividades anteriores, e o GDD entregue antes da implementação descreve o que mudou: cada partida de uma missão tem uma **seed**, e a seed decide onde estão a maleta, a saída e os suprimentos, e como sopra o vento. O jogador não pode decorar a missão: precisa observar a base com o binóculo antes de entrar e corrigir os tiros longos pelo vento.
 
 ### Uma partida
@@ -205,5 +207,6 @@ A caverna fica num bloco de rocha sobre o terreno, e não embaixo dele, porque o
 | `Components/` | Peças reutilizáveis (objetivos, interação, visão, navegação) |
 | `Levels/` | Fases, esconderijo e terrenos |
 | `World/` | Mundo procedural: ruído, chunks, caverna, itens, inventário e save |
+| `docs/` | GDD do trabalho final |
 | `HUD/` e `UI/` | Interface do jogo, menus, quadro de missões e briefing |
 | `Models/`, `Textures/`, `Sounds/`, `Fonts/`, `Shaders/` | Assets |
